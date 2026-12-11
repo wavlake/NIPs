@@ -1,6 +1,10 @@
 # Wavlake NIPs
 
-Wavlake's current Nostr kinds: https://wavlake.com/nostr-kinds.json (generated from Wavlake's server constants). The agent guide at https://wavlake.com/llms.txt describes what Wavlake reads and writes.
+Wavlake's music events today are kind **36787** (a track) and kind **34139** (a release when it carries `["t","album"]`, a playlist when it does not). The earlier music drafts in this repository's history are superseded and no longer used.
+
+- Every kind Wavlake uses, with its tag rules: https://wavlake.com/nostr-kinds.json
+- The agent guide, short and full: https://wavlake.com/llms.txt and https://wavlake.com/llms-full.txt
+- The developer site: https://dev.wavlake.com
 
 | Kind | What it is |
 |---|---|
@@ -11,7 +15,21 @@ Wavlake's current Nostr kinds: https://wavlake.com/nostr-kinds.json (generated f
 
 Channels are plain [NIP-29](https://github.com/nostr-protocol/nips/blob/master/29.md) groups on Wavlake's relay.
 
-Wavlake's NIP drafts for these kinds will be published here after the public launch.
+## Fetch a track in 3 steps
+
+1. Ask the relay for tracks:
+
+   ```sh
+   nak req -k 36787 -l 5 wss://relay.wavlake.com
+   ```
+
+   or send `["REQ","t1",{"kinds":[36787],"#t":["music"],"limit":5}]` over a websocket to `wss://relay.wavlake.com`.
+2. Read `title`, `artist`, `url` and `audio` from each event's tags.
+3. `GET` the `url` to play it: the whole song on a free track, a free preview on a paid one. `GET` the `audio` URL for the whole song; a `402 PAYMENT_REQUIRED` answer means the play has to be paid for (see https://wavlake.com/llms-full.txt, section 7).
+
+Releases work the same way: `nak req -k 34139 -t t=album -l 5 wss://relay.wavlake.com`, or `["REQ","r1",{"kinds":[34139],"#t":["album"],"limit":5}]`. A release's `a` tags list its tracks in order.
+
+Wavlake's NIP drafts for these kinds will be published here.
 
 ## Related NIPs
 
